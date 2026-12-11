@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5x5DYCzUd3TkplfV51hEahe3scZcRvh8TYq1xwLuA0Q='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>家族のカレンダーへの招待</title>
+<style>:root{color-scheme:light dark}body{margin:0;font:17px/1.55 system-ui,sans-serif}main{box-sizing:border-box;max-width:30rem;margin:auto;padding:2rem 1.25rem}h1{font-size:1.6rem;line-height:1.25;margin:0 0 1rem}p{max-width:35ch}a,button{font:inherit;min-height:44px;box-sizing:border-box}#open{display:inline-block;border-radius:.65rem;padding:.7rem 1rem;background:#1e6147;color:#fff;text-decoration:none}#open[hidden],[hidden]{display:none!important}button{padding:.55rem .8rem;border-radius:.5rem}code{overflow-wrap:anywhere;font-size:1rem;display:block;padding:.75rem 0;user-select:all}details{margin:1rem 0}#status{min-height:1.5em}</style>
+</head>
+<body>
+<main>
+<h1>家族のカレンダーへの招待</h1>
+<p id="invalid">招待リンクが確認できません。送ってくれた家族に、新しい招待をお願いしてください。</p>
+<section id="valid" hidden>
+<p>アプリを開いて、招待とは別に届いた合言葉を入力してください。</p>
+<a id="open">うちのカレンダーを開く</a>
+<details><summary>LINEなどでアプリを開けない場合</summary>
+<p>招待コードをコピーし、アプリで「招待コードを貼り付ける」を選んでください。</p>
+<code id="code"></code>
+<button id="copy" type="button">招待コードをコピー</button>
+<p id="status" role="status"></p>
+</details>
+<p><a href="https://apps.apple.com/jp/app/id6840793965" rel="noreferrer noopener">アプリを持っていない方はApp Storeへ</a></p>
+</section>
+<noscript><p>この画面を表示できない場合は、招待した家族から招待コードを受け取ってください。</p></noscript>
+</main>
+<script>
+(() => {
+  "use strict";
+  const fragment = window.location.hash;
+  const match = /^#([0-9a-f]{52})$/.exec(fragment);
+  if (!match) return;
+  const part = match[1];
+  const grouped = "UCHICAL-" + part.toUpperCase().match(/.{4}/g).join("-");
+  document.getElementById("code").textContent = grouped;
+  document.getElementById("open").setAttribute("href", "familycalendar://invite?token=" + part);
+  document.getElementById("invalid").hidden = true;
+  document.getElementById("valid").hidden = false;
+  document.getElementById("copy").addEventListener("click", async () => {
+    const status = document.getElementById("status");
+    try {
+      await navigator.clipboard.writeText(grouped);
+      status.textContent = "招待コードをコピーしました。";
+    } catch {
+      status.textContent = "上の招待コードを長押ししてコピーしてください。";
+    }
+  });
+})();
+</script>
+</body>
+</html>
